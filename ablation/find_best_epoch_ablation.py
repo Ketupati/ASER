@@ -43,7 +43,7 @@ def main():
     ablations = [args.ablation] if args.ablation else ABLATIONS
 
     print("=" * 60)
-    print("  RF-MoE Ablation — Best Checkpoint Summary")
+    print("  ASER Ablation — Best Checkpoint Summary")
     print("=" * 60)
 
     for abl in ablations:
@@ -56,7 +56,7 @@ def main():
             continue
 
         top5 = sorted(results, key=results.get, reverse=True)[:5]
-        ckpt_dir = os.path.join(CKPT_BASE, f'rf_moe_abl_{abl}_fs', 'epoch_ckpts')
+        ckpt_dir = os.path.join(CKPT_BASE, f'aser_abl_{abl}_fs', 'epoch_ckpts')
 
         print(f"  {'Rank':<6} {'Epoch':<8} {'val_auc':<10} {'Checkpoint'}")
         print(f"  {'-'*6} {'-'*8} {'-'*10} {'-'*40}")

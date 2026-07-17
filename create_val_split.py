@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-create_val_split.py — Create 90/10 train/val splits from RF-MoE training JSONs.
+create_val_split.py — Create 90/10 train/val splits from ASER training JSONs.
 
 Splits at the VIDEO level (stratified by real/fake) so frames from the same
 video never appear in both splits.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_training.py  —  Launch RF-MoE training for any protocol.
+run_training.py  —  Launch ASER training for any protocol.
 
 Modes:
   fs     Train on FS methods only   (Tables 3/4/5 FS row)
@@ -30,7 +30,7 @@ import shutil
 BASE    = '/path/to/aser'
 REPO    = f'{BASE}/DeepfakeBench_DF40'
 OUTPUTS = f'{BASE}/outputs'
-DETECTOR_YAML = './training/config/detector/rfmoe.yaml'
+DETECTOR_YAML = './training/config/detector/aser.yaml'
 
 # ============================================================
 # Protocol definitions
@@ -71,11 +71,11 @@ PROTOCOLS = {
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description='RF-MoE training launcher')
+    p = argparse.ArgumentParser(description='ASER training launcher')
     p.add_argument('--mode', required=True, choices=list(PROTOCOLS.keys()),
                    help='Training mode / protocol')
     p.add_argument('--epochs', type=int, default=None,
-                   help='Override nEpochs (default: value in rfmoe.yaml = 10)')
+                   help='Override nEpochs (default: value in aser.yaml = 10)')
     p.add_argument('--batch_train', type=int, default=None,
                    help='Override train_batchSize (default: 64 for A100)')
     p.add_argument('--batch_test', type=int, default=None,
@@ -347,16 +347,16 @@ def patch_train_val_loss(val_json_path):
 
 def patch_yaml_log_dir(mode):
     """
-    Set log_dir in rfmoe.yaml to outputs/rf_moe_{mode} so each training
+    Set log_dir in aser.yaml to outputs/aser_{mode} so each training
     run gets its own directory and doesn't overwrite prior checkpoints.
     """
-    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'rfmoe.yaml')
+    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'aser.yaml')
     if not os.path.exists(yaml_path):
-        print("  [WARN] rfmoe.yaml not found — skipping log_dir patch")
+        print("  [WARN] aser.yaml not found — skipping log_dir patch")
         return
     with open(yaml_path) as f:
         lines = f.readlines()
-    mode_log_dir = f'{BASE}/outputs/rf_moe7_{mode}'
+    mode_log_dir = f'{BASE}/outputs/aser_{mode}'
     patched = []
     found = False
     for line in lines:
@@ -372,11 +372,11 @@ def patch_yaml_log_dir(mode):
 
 
 def patch_yaml_overrides(epochs=None, batch_train=None, batch_test=None):
-    """Temporarily patch rfmoe.yaml with CLI overrides (in-place)."""
+    """Temporarily patch aser.yaml with CLI overrides (in-place)."""
     if not any([epochs, batch_train, batch_test]):
         return
 
-    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'rfmoe.yaml')
+    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'aser.yaml')
     with open(yaml_path) as f:
         lines = f.readlines()
 
@@ -403,7 +403,7 @@ def main():
     proto = PROTOCOLS[args.mode]
 
     print("=" * 70)
-    print(f"RF-MoE Training: {proto['description']}")
+    print(f"ASER Training: {proto['description']}")
     print(f"  REPO:    {REPO}")
     print(f"  OUTPUTS: {OUTPUTS}")
     print(f"  Mode:    {args.mode}")
@@ -440,7 +440,7 @@ def main():
     print(f"Working directory: {os.getcwd()}")
 
     # Set mode-specific log_dir so runs don't overwrite each other
-    print("\nPatching rfmoe.yaml log_dir for this mode:")
+    print("\nPatching aser.yaml log_dir for this mode:")
     patch_yaml_log_dir(args.mode)
 
     # Patch trainer.py — add save_epoch_ckpt method
@@ -466,7 +466,7 @@ def main():
 
     # Apply YAML overrides
     if any([args.epochs, args.batch_train, args.batch_test]):
-        print("\nPatching rfmoe.yaml with CLI overrides:")
+        print("\nPatching aser.yaml with CLI overrides:")
         patch_yaml_overrides(args.epochs, args.batch_train, args.batch_test)
 
     # Build command
@@ -501,7 +501,7 @@ def main():
 
     print("\n" + "=" * 70)
     print(f"Training complete for mode: {args.mode}")
-    print(f"All epoch checkpoints: {OUTPUTS}/rf_moe7_{args.mode}/epoch_ckpts/")
+    print(f"All epoch checkpoints: {OUTPUTS}/aser_{args.mode}/epoch_ckpts/")
     print("=" * 70)
 
     # Auto-find best checkpoint and copy to checkpoints/{mode}/
@@ -546,7 +546,7 @@ def main():
         print("  [WARN] Best checkpoint not found — run find_best_epoch.py manually.")
 
     # Save latest epoch checkpoint for resuming training
-    epoch_ckpt_dir = os.path.join(OUTPUTS, f"rf_moe7_{args.mode}", "epoch_ckpts")
+    epoch_ckpt_dir = os.path.join(OUTPUTS, f"aser_{args.mode}", "epoch_ckpts")
     if os.path.isdir(epoch_ckpt_dir):
         epoch_files = sorted(
             [f for f in os.listdir(epoch_ckpt_dir) if f.startswith("ckpt_epoch_") and f.endswith(".pth")]

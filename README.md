@@ -1,39 +1,44 @@
-# Generalized Deepfake Detection: Region-Frequency Mixture of Experts
+# ASER — Adaptive Structural Expert Routing for Generalizable Deepfake Detection
 
-RF-MoE is a deepfake detector targeting the **DF40 (NeurIPS 2024)** benchmark. It combines a
-partially fine-tuned **CLIP-Large ViT-L/14** backbone with learnable region-aware expert
-routing and a spectral branch, to detect deepfakes across four forgery categories
-(Face Swapping, Face Reenactment, Entire-Face Synthesis, Face Editing).
+ASER is a deepfake detector targeting the **DF40 (NeurIPS 2024)** benchmark. It combines a
+partially fine-tuned **CLIP-Large ViT-L/14** backbone with region-aware expert routing and a
+spectral branch to detect deepfakes across four forgery categories (Face Swapping, Face
+Reenactment, Entire-Face Synthesis, Face Editing).
+
+This implementation reproduces the reported results when evaluated with the released
+checkpoints.
 
 ## Architecture
 
 ```
 Input (B, 3, 224, 224)
-    │
-CLIP-Large ViT-L/14 backbone (blocks 0–21 frozen, blocks 22–23 fine-tuned)
-    ├─ cls_token     (B, 1024)   ─→ GatingNetwork ─→ gate weights (B, 3)
-    └─ patch_tokens  (B, 256, 1024)
-            │
-       RegionAttentionPool (learned spatial routing)
-            ├─ boundary_feat (B, 1024)  ─→ Expert 0  (FS: swap-edge artifacts)
-            ├─ interior_feat (B, 1024)  ─→ Expert 1  (FR: inner-face artifacts)
-            └─ global_feat   (B, 1024)  ─→ Expert 2  (EFS: synthetic patterns)
+  │
+CLIP-Large ViT-L/14  (blocks 0–21 frozen, blocks 22–23 fine-tuned)
+  ├─ cls_token     (B, 1024)  ─→ GatingNetwork ─→ gate weights (B, 3)
+  └─ patch_tokens  (B, 256, 1024)
+        │
+   RegionAttentionPool
+        ├─ boundary_feat (B, 1024) ─→ Expert 0  (FS)
+        ├─ interior_feat (B, 1024) ─→ Expert 1  (FR)
+        └─ global_feat   (B, 1024) ─→ Expert 2  (EFS)
 
 SpectralBranch (fixed Sobel + Laplacian filters + CNN) ─→ spec_feat (B, 256)
    (shared input to all 3 experts)
 
 3 Expert MLPs: concat(region_feat, spec_feat) ─→ logits (B, 2) each
 Weighted sum by gate weights ─→ combined logits ─→ AUC
-
-Loss: cross_entropy + 0.1·load_balance + 0.1·gating_entropy
 ```
+
+**Loss:** `cross_entropy + 0.1·load_balance + 0.1·gating_entropy`
+**Parameters:** 306M total, 28M trainable (≈25M from the two unfrozen CLIP blocks,
+≈3M from the ASER heads).
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `rfmoe_detector.py` | The RF-MoE model (backbone, RegionAttentionPool, SpectralBranch, experts, gating) |
-| `rfmoe.yaml` | Training/evaluation config for the DF40 framework |
+| `aser_detector.py` | The ASER model (backbone, RegionAttentionPool, SpectralBranch, experts, gating) |
+| `aser.yaml` | Training/evaluation config for the DF40 framework |
 | `setup.py` | Installs deps, clones the DF40 repo, patches bugs, registers the detector |
 | `run_training.py` | Launch training (`--mode fs|fr|efs|joint`) |
 | `run_evaluation.py` | Evaluate checkpoints for Protocols 1–4 (Tables 3–6) |
@@ -46,9 +51,25 @@ Loss: cross_entropy + 0.1·load_balance + 0.1·gating_entropy
 | `ablation/` | Ablation study: detector variant (A1–A4), configs, runner, and `ABLATION_LOG.md` |
 | `requirements.txt` | Python dependencies (`albumentations==1.3.1` is pinned) |
 
+## Configuration (`aser.yaml`)
+
+| Setting | Value |
+|---------|-------|
+| optimizer | Adam (lr 3e-4, weight_decay 1e-4) |
+| lr_scheduler | cosine (T_max=30, η_min=1e-5) |
+| nEpochs | 30 |
+| batch (train / test) | 32 / 16 |
+| loss_func | cross_entropy |
+| load_balance_weight | 0.1 |
+| entropy_reg_weight | 0.1 |
+| seed | 42 |
+
+The unfrozen CLIP blocks 22–23 fine-tune at the adapter learning rate (3e-4).
+
 ## Data & Directory Layout
 
-The project expects the following layout on the training machine (root = `BASE`, e.g. `/path/to/aser`):
+The project expects the following layout on the training machine (root = `BASE`, set in the
+scripts; default placeholder `/path/to/aser`):
 
 ```
 BASE/
@@ -61,12 +82,12 @@ BASE/
 │
 ├── DeepfakeBench_DF40/           # cloned official DF40 framework (setup.py registers our detector here)
 │   └── training/
-│       ├── config/detector/rfmoe.yaml      # our config
-│       ├── detectors/rfmoe_detector.py     # our model
+│       ├── config/detector/aser.yaml       # our config
+│       ├── detectors/aser_detector.py      # our model
 │       ├── train.py   test.py
 │
 ├── outputs/                      # one folder per training run
-│   └── rf_moe_<mode>/            # mode = fs | fr | efs | joint
+│   └── aser_<mode>/              # mode = fs | fr | efs | joint
 │       ├── epoch_ckpts/ckpt_epoch_XX.pth   # per-epoch checkpoints
 │       ├── training.log
 │       └── table{3,4,5,6}_<mode>_results.json
@@ -84,7 +105,7 @@ data/DF40_train/simswap/
 │       ├── 000.png
 │       ├── 024.png               # frames sampled along the clip
 │       └── ...
-└── landmarks/                    # .npy facial landmarks (unused by RF-MoE)
+└── landmarks/                    # .npy facial landmarks (unused by ASER)
 
 data/ff_real/FaceForensics++/original_sequences/youtube/c23/frames/<id>/<frame>.png
 ```
@@ -106,8 +127,8 @@ python run_evaluation.py --trained_on fs --checkpoint <path> --tables 3 4 5
 python compile_results.py             # formatted result tables
 ```
 
-> Note: `BASE` paths in the scripts point to the training server layout
-> (`/path/to/aser`). Adjust these to your environment before running.
+> Note: `BASE` paths in the scripts use the placeholder `/path/to/aser`.
+> Set them to your project root before running.
 
 ## Pretrained Checkpoints
 
@@ -116,6 +137,12 @@ The top-5 checkpoints (ranked by best validation AUC) for each mode (FS, FR, EFS
 🔗 https://drive.google.com/drive/folders/1o5jaEnUcrKtyKxYXeJPzTZXgzdjTKguL?usp=sharing
 
 Download the checkpoint for the desired mode and pass it to `run_evaluation.py` via `--checkpoint`.
+
+## Notes
+
+- `albumentations` must be **1.3.1** (newer versions break the DF40 training augmentation).
+- Checkpoints released under the project's earlier working name (RF-MoE) load unchanged:
+  the module structure is identical, so `load_state_dict` succeeds with an exact key match.
 
 ## Citation
 

@@ -1,9 +1,9 @@
-# RF-MoE Ablation Study Log
+# ASER Ablation Study Log
 
 ## Overview
 
 **Date started:** 2026-05-27  
-**Base model:** Model7 (RF-MoE Phase 2)  
+**Base model:** Model7 (ASER Phase 2)  
 **Purpose:** Quantify contribution of each architectural component by removing it one at a time.  
 **Protocol:** FS training only (face-swapping), evaluated on Tables 3, 4, 5.  
 **Comparison baseline:** Model7 FS Epoch 8 (T3 avg=0.969, T4 avg=0.805, T5 avg=0.796)
@@ -62,28 +62,28 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 **What it tests:** How much do frequency-domain edge features contribute?  
 **Hypothesis:** Drop in cross-domain (T4) and unknown-domain (T5) generalization, since spectral features provide frequency-level cues beyond CLIP's semantic features.  
 **Log:** `logs/train_abl_no_spectral_fs.log`  
-**Checkpoints:** `outputs/rf_moe_abl_no_spectral_fs/epoch_ckpts/`
+**Checkpoints:** `outputs/aser_abl_no_spectral_fs/epoch_ckpts/`
 
 ### A2 — No RegionAttentionPool (`no_region`)
 **What changes:** All 3 experts receive `patches.mean(1)` (simple mean pool) instead of learned boundary/interior/global attention  
 **What it tests:** How much does spatially-differentiated feature routing contribute?  
 **Hypothesis:** Drop in FS performance specifically (boundary attention is key for swap-edge artifacts). EFS may be less affected since it already uses mean pool.  
 **Log:** `logs/train_abl_no_region_fs.log`  
-**Checkpoints:** `outputs/rf_moe_abl_no_region_fs/epoch_ckpts/`
+**Checkpoints:** `outputs/aser_abl_no_region_fs/epoch_ckpts/`
 
 ### A3 — Uniform Gating (`uniform_gate`)
 **What changes:** `gate_weights = [1/3, 1/3, 1/3]` (fixed, no GatingNetwork); load_balance_loss = 0  
 **What it tests:** How much does the learned per-sample expert routing contribute?  
 **Hypothesis:** Minor drop — the expert specialization (region views) matters more than the routing. If gating is important, we'd see a large drop especially on cross-forgery (T3).  
 **Log:** `logs/train_abl_uniform_gate_fs.log`  
-**Checkpoints:** `outputs/rf_moe_abl_uniform_gate_fs/epoch_ckpts/`
+**Checkpoints:** `outputs/aser_abl_uniform_gate_fs/epoch_ckpts/`
 
 ### A4 — Frozen Backbone (`frozen_backbone`)
 **What changes:** CLIP blocks 22-23 are NOT unfrozen; all 303M CLIP params frozen  
 **What it tests:** How much does partial CLIP fine-tuning contribute?  
 **Hypothesis:** Significant drop across all tables. Unfreezing blocks 22-23 was the key change from Model1→Model4/7, and it improved cross-forgery generalization noticeably.  
 **Log:** `logs/train_abl_frozen_bb_fs.log`  
-**Checkpoints:** `outputs/rf_moe_abl_frozen_bb_fs/epoch_ckpts/`
+**Checkpoints:** `outputs/aser_abl_frozen_bb_fs/epoch_ckpts/`
 
 ---
 
@@ -92,11 +92,11 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 ### Mac (local)
 ```
 /path/to/aser/ablation/
-  rfmoe_ablation_detector.py     — single detector for all 4 ablations (registered as rfmoe_ablation)
-  rfmoe_abl_no_spectral.yaml     — A1 config
-  rfmoe_abl_no_region.yaml       — A2 config
-  rfmoe_abl_uniform_gate.yaml    — A3 config
-  rfmoe_abl_frozen_bb.yaml       — A4 config
+  aser_ablation_detector.py     — single detector for all 4 ablations (registered as aser_ablation)
+  aser_abl_no_spectral.yaml     — A1 config
+  aser_abl_no_region.yaml       — A2 config
+  aser_abl_uniform_gate.yaml    — A3 config
+  aser_abl_frozen_bb.yaml       — A4 config
   run_ablations.sh               — server launch script
   sync_ablation.sh               — Mac→server sync script
   find_best_epoch_ablation.py    — post-training: find best epoch per ablation
@@ -116,13 +116,13 @@ Loss: cross_entropy + 0.1 × load_balance_loss
     train_abl_frozen_bb_fs.log
 
 /path/to/aser/outputs/
-  rf_moe_abl_no_spectral_fs/epoch_ckpts/    — A1 checkpoints
-  rf_moe_abl_no_region_fs/epoch_ckpts/      — A2 checkpoints
-  rf_moe_abl_uniform_gate_fs/epoch_ckpts/   — A3 checkpoints
-  rf_moe_abl_frozen_bb_fs/epoch_ckpts/      — A4 checkpoints
+  aser_abl_no_spectral_fs/epoch_ckpts/    — A1 checkpoints
+  aser_abl_no_region_fs/epoch_ckpts/      — A2 checkpoints
+  aser_abl_uniform_gate_fs/epoch_ckpts/   — A3 checkpoints
+  aser_abl_frozen_bb_fs/epoch_ckpts/      — A4 checkpoints
 
 /path/to/aser/DeepfakeBench_DF40/training/detectors/
-  rfmoe_ablation_detector.py     — copied here by run_ablations.sh at launch
+  aser_ablation_detector.py     — copied here by run_ablations.sh at launch
 ```
 
 ---
@@ -140,11 +140,11 @@ Loss: cross_entropy + 0.1 × load_balance_loss
    cd /path/to/aser/DeepfakeBench_DF40
    /path/to/aser/venv/bin/python3 /path/to/aser/model7/run_evaluation.py \
        --trained_on fs \
-       --checkpoint /path/to/aser/outputs/rf_moe_abl_no_spectral_fs/epoch_ckpts/ckpt_epoch_XX.pth \
+       --checkpoint /path/to/aser/outputs/aser_abl_no_spectral_fs/epoch_ckpts/ckpt_epoch_XX.pth \
        --tables 3 4 5
    ```
-   Note: `run_evaluation.py` was written for the `rfmoe` detector. For ablations it may need a
-   `--detector rfmoe_ablation` flag or the rfmoe_ablation yaml to be pointed at instead.
+   Note: `run_evaluation.py` was written for the `aser` detector. For ablations it may need a
+   `--detector aser_ablation` flag or the aser_ablation yaml to be pointed at instead.
 
 3. **Compile results** into the comparison table (see `results/` folder).
 
@@ -239,4 +239,4 @@ The largest gains over CLIP come from RegionAttentionPool (A2 shows −0.048 T5 
 | A3 uniform_gate | ✅ Done | Ep14 (val=0.9789) | ✅ Done | |
 | A4 frozen_bb    | ✅ Done | Ep5  (val=0.9653) | ✅ Done | |
 
-<!-- Part of the RF-MoE repository. License: All Rights Reserved (see ../LICENSE). -->
+<!-- Part of the ASER repository. License: All Rights Reserved (see ../LICENSE). -->

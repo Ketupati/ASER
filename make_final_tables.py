@@ -2,7 +2,7 @@
 """
 make_final_tables.py — Generate final result tables matching DF40 paper format.
 
-Pulls RF-MoE results from JSON files, combines with hardcoded paper baselines,
+Pulls ASER results from JSON files, combines with hardcoded paper baselines,
 marks values that beat ALL baselines with **, truncates to 3 decimal places.
 
 Output: final_results_tables.txt
@@ -126,7 +126,7 @@ def load_json(path):
 
 
 def get_ours(mode, table_num):
-    path = os.path.join(OUTPUTS, f'rf_moe_{mode}', f'table{table_num}_{mode}_results.json')
+    path = os.path.join(OUTPUTS, f'aser_{mode}', f'table{table_num}_{mode}_results.json')
     data = load_json(path)
     if data is None:
         return None
@@ -394,7 +394,7 @@ def build_table6(lines):
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description='Generate final RF-MoE result tables')
+    p = argparse.ArgumentParser(description='Generate final ASER result tables')
     p.add_argument('--out_dir', default=None,
                    help='Directory to save final_results_tables.txt '
                         '(default: same directory as this script)')
@@ -415,7 +415,7 @@ def main():
         out_file = DEFAULT_OUT
 
     lines = []
-    lines.append('RF-MoE — Final Evaluation Results')
+    lines.append('ASER — Final Evaluation Results')
     lines.append('Architecture: Model1 SL-CLIP-2bl-val-auc  |  CLIP-Large, blocks 22-23 unfrozen, Sobel+Laplacian spectral branch')
     lines.append('Checkpoint selection: Best Val AUC on held-out 10% split')
     lines.append('')

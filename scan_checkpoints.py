@@ -163,11 +163,11 @@ def main():
     args = p.parse_args()
 
     # Resolve paths
-    mode_dir = f'{BASE}/outputs/rf_moe_{args.mode}'
-    OUTPUTS  = mode_dir if os.path.isdir(mode_dir) else f'{BASE}/outputs/rf_moe'
+    mode_dir = f'{BASE}/outputs/aser_{args.mode}'
+    OUTPUTS  = mode_dir if os.path.isdir(mode_dir) else f'{BASE}/outputs/aser'
     ckpt_dir = os.path.join(OUTPUTS, 'epoch_ckpts')
 
-    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'rfmoe.yaml')
+    yaml_path = os.path.join(REPO, 'training', 'config', 'detector', 'aser.yaml')
     val_json  = os.path.join(JSON_DIR, VAL_JSON_MAP[args.mode])
 
     if not os.path.isdir(ckpt_dir):

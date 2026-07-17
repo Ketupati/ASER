@@ -1,10 +1,10 @@
 #!/bin/bash
-# run_ablations.sh — Run all 4 RF-MoE ablations (FS protocol) on GPU server.
+# run_ablations.sh — Run all 4 ASER ablations (FS protocol) on GPU server.
 #
 # Run this ON the server: bash /path/to/aser/model7_ablation/run_ablations.sh
 #
 # Each ablation trains for 20 epochs on FSAll (FS forgery type).
-# Checkpoints saved to: /path/to/aser/outputs/rf_moe_abl_{name}_fs/epoch_ckpts/
+# Checkpoints saved to: /path/to/aser/outputs/aser_abl_{name}_fs/epoch_ckpts/
 # Logs saved to:        /path/to/aser/model7_ablation/logs/
 #
 # Estimated runtime: ~8–10 hrs per ablation on RTX 4080 Super (--no_test)
@@ -27,14 +27,14 @@ mkdir -p $LOG_DIR
 
 echo "===== Setting up ablation detector ====="
 
-DETECTOR_DST=$REPO/training/detectors/rfmoe_ablation_detector.py
-cp $ABLATION_DIR/rfmoe_ablation_detector.py $DETECTOR_DST
-echo "  [OK] Copied rfmoe_ablation_detector.py → $DETECTOR_DST"
+DETECTOR_DST=$REPO/training/detectors/aser_ablation_detector.py
+cp $ABLATION_DIR/aser_ablation_detector.py $DETECTOR_DST
+echo "  [OK] Copied aser_ablation_detector.py → $DETECTOR_DST"
 
 INIT=$REPO/training/detectors/__init__.py
-if ! grep -q "rfmoe_ablation_detector" $INIT; then
-    echo "from .rfmoe_ablation_detector import RFMoEAblationDetector" >> $INIT
-    echo "  [OK] Registered RFMoEAblationDetector in __init__.py"
+if ! grep -q "aser_ablation_detector" $INIT; then
+    echo "from .aser_ablation_detector import ASERAblationDetector" >> $INIT
+    echo "  [OK] Registered ASERAblationDetector in __init__.py"
 else
     echo "  [SKIP] Already registered"
 fi
@@ -53,8 +53,8 @@ fi
 ABLATIONS=(no_spectral no_region uniform_gate frozen_bb)
 
 for ABL in "${ABLATIONS[@]}"; do
-    YAML_SRC=$ABLATION_DIR/rfmoe_abl_${ABL}.yaml
-    YAML_DST=$REPO/training/config/detector/rfmoe_ablation.yaml
+    YAML_SRC=$ABLATION_DIR/aser_abl_${ABL}.yaml
+    YAML_DST=$REPO/training/config/detector/aser_ablation.yaml
     LOG_FILE=$LOG_DIR/train_abl_${ABL}_fs.log
 
     if [ ! -f "$YAML_SRC" ]; then
@@ -71,7 +71,7 @@ for ABL in "${ABLATIONS[@]}"; do
 
     cd $REPO
     $PYTHON training/train.py \
-        --detector_path training/config/detector/rfmoe_ablation.yaml \
+        --detector_path training/config/detector/aser_ablation.yaml \
         --train_dataset $TRAIN_JSON \
         2>&1 | tee $LOG_FILE
 

@@ -23,7 +23,7 @@ import argparse
 import glob
 
 BASE    = '/path/to/aser'
-OUTPUTS = f'{BASE}/outputs/rf_moe'
+OUTPUTS = f'{BASE}/outputs/aser'
 
 TRAIN_DATASET_MAP = {
     'fs':    'FSAll_ff_train',
@@ -36,7 +36,7 @@ TRAIN_DATASET_MAP = {
 def find_log_dir(mode):
     if os.path.isdir(os.path.join(OUTPUTS, 'epoch_ckpts')):
         return OUTPUTS
-    pattern = os.path.join(OUTPUTS, '*rfmoe*')
+    pattern = os.path.join(OUTPUTS, '*aser*')
     candidates = sorted(glob.glob(pattern), reverse=True)
     for c in candidates:
         if os.path.isdir(os.path.join(c, 'epoch_ckpts')):
@@ -100,11 +100,11 @@ def read_val_loss_by_epoch(log_dir):
     all_logs = glob.glob(os.path.join(os.path.dirname(log_dir), '*.log'))
     all_logs += glob.glob(os.path.join(cwd, '*.log'))
 
-    # Detect mode from log_dir path (e.g. rf_moe_efs → mode hint = 'efs')
+    # Detect mode from log_dir path (e.g. aser_efs → mode hint = 'efs')
     mode_hint = ''
     for part in log_dir.replace('\\', '/').split('/'):
-        if part.startswith('rf_moe_'):
-            mode_hint = part[len('rf_moe_'):]
+        if part.startswith('aser_'):
+            mode_hint = part[len('aser_'):]
             break
     if mode_hint:
         priority = sorted([l for l in all_logs if mode_hint in os.path.basename(l).lower()], key=os.path.getmtime, reverse=True)
@@ -153,8 +153,8 @@ def read_val_auc_by_epoch(log_dir):
 
     mode_hint = ''
     for part in log_dir.replace('\\', '/').split('/'):
-        if part.startswith('rf_moe_'):
-            mode_hint = part[len('rf_moe_'):]
+        if part.startswith('aser_'):
+            mode_hint = part[len('aser_'):]
             break
     if mode_hint:
         priority = sorted([l for l in all_logs if mode_hint in os.path.basename(l).lower()], key=os.path.getmtime, reverse=True)
@@ -221,7 +221,7 @@ def main():
                    help='Force use of train loss even if val metrics are available')
     args = p.parse_args()
 
-    mode_dir = f'{BASE}/outputs/rf_moe_{args.mode}'
+    mode_dir = f'{BASE}/outputs/aser_{args.mode}'
     if os.path.isdir(mode_dir):
         OUTPUTS = mode_dir
 

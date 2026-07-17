@@ -1,8 +1,8 @@
-# Ablation A4: Frozen Backbone
-# CLIP blocks 22-23 kept frozen — measures benefit of partial CLIP fine-tuning
+# Ablation A2: No RegionAttentionPool
+# All 3 experts receive mean-pooled patch features — measures spatial routing contribution
 
-model_name: rfmoe_ablation
-ablation_mode: frozen_backbone
+model_name: aser_ablation
+ablation_mode: no_region
 
 all_dataset: [FaceForensics++, Celeb-DF-v2, DF40]
 dataset_type: no_pair
@@ -34,9 +34,9 @@ nEpochs: 20
 start_epoch: 0
 loss_func: cross_entropy
 load_balance_weight: 0.1
-backbone_lr: 0.00001   # unused for this ablation (backbone fully frozen)
+backbone_lr: 0.00001
 
-log_dir: /path/to/aser/outputs/rf_moe_abl_frozen_bb_fs
+log_dir: /path/to/aser/outputs/aser_abl_no_region_fs
 
 save_feat: true
 verbose: false

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_evaluation.py  —  Evaluate RF-MoE checkpoints for Tables 3, 4, 5, and 6.
+run_evaluation.py  —  Evaluate ASER checkpoints for Tables 3, 4, 5, and 6.
 
 Protocol summary:
   Table 3  Cross-forgery, FF domain:
@@ -36,7 +36,7 @@ Usage:
 
 Finding the checkpoint path:
   Checkpoints live at:
-    {OUTPUTS}/rf_moe/{timestamp}/test/{first_test_dataset}/ckpt_best.pth
+    {OUTPUTS}/aser/{timestamp}/test/{first_test_dataset}/ckpt_best.pth
   For fs/fr/efs: first_test_dataset = FSAll_ff
   For joint:     first_test_dataset = simswap_ff
 """
@@ -57,7 +57,7 @@ DATA     = f'{BASE}/data'
 REPO     = f'{BASE}/DeepfakeBench_DF40'
 OUTPUTS  = f'{BASE}/outputs/rf_moe7'   # default; overridden per-mode in main()
 JSON_DIR = f'{DATA}/dataset_json'
-DETECTOR_YAML = os.path.join(REPO, 'training', 'config', 'detector', 'rfmoe.yaml')
+DETECTOR_YAML = os.path.join(REPO, 'training', 'config', 'detector', 'aser.yaml')
 
 # ============================================================
 # Evaluation dataset definitions per table
@@ -320,7 +320,7 @@ def eval_table6(checkpoint, dry_run=False):
 # Main
 # ============================================================
 def parse_args():
-    p = argparse.ArgumentParser(description='RF-MoE evaluation launcher')
+    p = argparse.ArgumentParser(description='ASER evaluation launcher')
     p.add_argument('--trained_on', required=True, choices=['fs', 'fr', 'efs', 'joint'],
                    help='Which model to evaluate')
     p.add_argument('--checkpoint', type=str, default=None,
@@ -339,8 +339,8 @@ def main():
     global OUTPUTS
     args = parse_args()
 
-    # Use mode-specific outputs dir (e.g. outputs/rf_moe_fr).
-    # Falls back to outputs/rf_moe for FS backward-compatibility
+    # Use mode-specific outputs dir (e.g. outputs/aser_fr).
+    # Falls back to outputs/aser for FS backward-compatibility
     # (FS training ran before mode-specific dirs were added).
     mode_dir = f'{BASE}/outputs/rf_moe7_{args.trained_on}'
     if os.path.isdir(mode_dir):
@@ -373,7 +373,7 @@ def main():
         tables = [3, 4, 5]
 
     print("=" * 70)
-    print("RF-MoE Evaluation")
+    print("ASER Evaluation")
     print(f"  Trained on:  {args.trained_on}")
     print(f"  Checkpoint:  {ckpt}")
     print(f"  Tables:      {tables}")

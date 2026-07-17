@@ -1,8 +1,8 @@
-# Ablation A2: No RegionAttentionPool
-# All 3 experts receive mean-pooled patch features — measures spatial routing contribution
+# Ablation A1: No SpectralBranch
+# SpectralBranch output replaced with zeros — measures frequency feature contribution
 
-model_name: rfmoe_ablation
-ablation_mode: no_region
+model_name: aser_ablation
+ablation_mode: no_spectral
 
 all_dataset: [FaceForensics++, Celeb-DF-v2, DF40]
 dataset_type: no_pair
@@ -36,7 +36,7 @@ loss_func: cross_entropy
 load_balance_weight: 0.1
 backbone_lr: 0.00001
 
-log_dir: /path/to/aser/outputs/rf_moe_abl_no_region_fs
+log_dir: /path/to/aser/outputs/aser_abl_no_spectral_fs
 
 save_feat: true
 verbose: false

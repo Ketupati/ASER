@@ -115,7 +115,7 @@ def load_json(path):
         return json.load(f)
 
 def get_ours(mode, table_num):
-    path = os.path.join(OUTPUTS, f'rf_moe_{mode}', f'table{table_num}_{mode}_results.json')
+    path = os.path.join(OUTPUTS, f'aser_{mode}', f'table{table_num}_{mode}_results.json')
     data = load_json(path)
     if data is None:
         return None

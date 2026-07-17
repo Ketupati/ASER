@@ -438,7 +438,7 @@ def generate_e4e_ff():
 # ============================================================
 def main():
     print("=" * 70)
-    print("RF-MoE Test JSON Generator")
+    print("ASER Test JSON Generator")
     print(f"  DF40_DIR: {DF40_DIR}")
     print(f"  FF_REAL:  {FF_REAL}")
     print(f"  CDF_REAL: {CDF_REAL}")

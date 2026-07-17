@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_all.sh  —  Complete RF-MoE pipeline for DF40 benchmark on campus GPU
+# run_all.sh  —  Complete ASER pipeline for DF40 benchmark on campus GPU
 #
 # USAGE:
 #   bash run_all.sh           # run full pipeline
@@ -18,11 +18,11 @@ set -euo pipefail
 
 BASE="/path/to/aser"
 REPO="${BASE}/DeepfakeBench_DF40"
-OUTPUTS="${BASE}/outputs/rf_moe"
+OUTPUTS="${BASE}/outputs/aser"
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "================================================================"
-echo "RF-MoE DF40 Pipeline"
+echo "ASER DF40 Pipeline"
 echo "  BASE:    ${BASE}"
 echo "  REPO:    ${REPO}"
 echo "  SCRIPTS: ${SCRIPTS_DIR}"

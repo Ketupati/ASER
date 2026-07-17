@@ -1,9 +1,7 @@
-# Ablation A1: No SpectralBranch
-# SpectralBranch output replaced with zeros — measures frequency feature contribution
+# aser.yaml — ASER configuration for the DF40 benchmark.
+# setup.py copies this to {REPO}/training/config/detector/aser.yaml
 
-model_name: rfmoe_ablation
-ablation_mode: no_spectral
-
+model_name: aser
 all_dataset: [FaceForensics++, Celeb-DF-v2, DF40]
 dataset_type: no_pair
 compression: c23
@@ -13,7 +11,7 @@ frame_num:
   test: 8
   val: 8
 
-train_batchSize: 32
+train_batchSize: 32       # reduced — unfrozen CLIP blocks need activation memory
 test_batchSize: 16
 
 optimizer:
@@ -25,18 +23,23 @@ optimizer:
     beta2: 0.999
     eps: 0.00000001
     amsgrad: false
+  sgd:
+    lr: 0.01
+    weight_decay: 0.0005
+    momentum: 0.9
 
 lr_scheduler: cosine
 lr_T_max: 30
 lr_eta_min: 0.00001
 
-nEpochs: 20
+nEpochs: 30
 start_epoch: 0
 loss_func: cross_entropy
-load_balance_weight: 0.1
-backbone_lr: 0.00001
+load_balance_weight: 0.1       # weight on the MoE load-balancing auxiliary loss
+entropy_reg_weight: 0.1        # weight on the per-sample gate entropy regularization
 
-log_dir: /path/to/aser/outputs/rf_moe_abl_no_spectral_fs
+# log_dir is set by setup.py to {OUTPUTS}/aser — checkpoints save here
+log_dir: /path/to/aser/outputs/aser
 
 save_feat: true
 verbose: false
@@ -46,6 +49,8 @@ manualSeed: 42
 save_ckpt: true
 cuda: true
 cudnn: true
+
+# IMPORTANT: do NOT raise workers above 2 — causes OOM during evaluation
 workers: 2
 
 use_data_augmentation: true

@@ -1,7 +1,7 @@
 """
-rfmoe_ablation_detector.py  —  RF-MoE Ablation Study (based on Model7)
+aser_ablation_detector.py  —  ASER Ablation Study (based on Model7)
 
-Registers as "rfmoe_ablation". Controls which component is ablated via
+Registers as "aser_ablation". Controls which component is ablated via
 the 'ablation_mode' key in yaml:
 
   no_spectral    : SpectralBranch output replaced with zeros
@@ -105,14 +105,14 @@ class GatingNetwork(nn.Module):
         return weights, load_balance
 
 
-@DETECTOR.register_module(module_name="rfmoe_ablation")
-class RFMoEAblationDetector(AbstractDetector):
+@DETECTOR.register_module(module_name="aser_ablation")
+class ASERAblationDetector(AbstractDetector):
 
     def __init__(self, config):
         super().__init__()
         self.config       = config
         self.ablation_mode = config.get("ablation_mode", "full")
-        logger.info(f"[RFMoEAblation] ablation_mode = {self.ablation_mode}")
+        logger.info(f"[ASERAblation] ablation_mode = {self.ablation_mode}")
 
         # Backbone: CLIP-Large vision encoder (start fully frozen)
         self.backbone = self.build_backbone(config)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-setup.py  —  One-time setup for RF-MoE on campus GPU
+setup.py  —  One-time setup for ASER on campus GPU
 Run once before training. Safe to re-run (idempotent).
 
 Steps:
@@ -12,9 +12,9 @@ Steps:
   6.  Fix known bugs (logger.py, dataset/__init__.py)
   7.  Patch test.py with sys.setrecursionlimit(50000)
   8.  Add DF40 labels to train_config.yaml / test_config.yaml
-  9.  Write rfmoe_detector.py → training/detectors/
- 10.  Register RFMoEDetector in detectors/__init__.py
- 11.  Write rfmoe.yaml → training/config/detector/
+  9.  Write aser_detector.py → training/detectors/
+ 10.  Register ASERDetector in detectors/__init__.py
+ 11.  Write aser.yaml → training/config/detector/
 
 Usage:
   python setup.py
@@ -155,7 +155,7 @@ def create_symlinks():
     mklink(JSON_DIR,        f'{REPO}/preprocessing/dataset_json', 'dataset_json (JSONs)')
     mklink(WEIGHTS,         f'{REPO}/training/df40_weights',      'df40_weights')
 
-    os.makedirs(f'{OUTPUTS}/rf_moe', exist_ok=True)
+    os.makedirs(f'{OUTPUTS}/aser', exist_ok=True)
     print("  [OK] Output directory ensured")
 
 
@@ -296,7 +296,7 @@ def add_df40_labels():
 
 
 # ============================================================
-# 9 & 10. Write rfmoe_detector.py and register it
+# 9 & 10. Write aser_detector.py and register it
 # ============================================================
 DETECTOR_CODE = r'''import os, logging, json, time
 import torch
@@ -474,10 +474,10 @@ class GatingNetwork(nn.Module):
         return weights, load_balance
 
 
-@DETECTOR.register_module(module_name="rfmoe")
-class RFMoEDetector(AbstractDetector):
+@DETECTOR.register_module(module_name="aser")
+class ASERDetector(AbstractDetector):
     """
-    RF-MoE: Region-Frequency Mixture of Experts for Deepfake Detection.
+    ASER: Adaptive Structural Expert Routing for Deepfake Detection.
 
     Architecture (306M total, only 2.9M trainable):
       - Frozen CLIP-Large backbone          303M  (frozen)
@@ -581,30 +581,30 @@ class RFMoEDetector(AbstractDetector):
 
 
 def write_detector():
-    print("\n[9/11] Writing rfmoe_detector.py ...")
-    det_path = f'{REPO}/training/detectors/rfmoe_detector.py'
+    print("\n[9/11] Writing aser_detector.py ...")
+    det_path = f'{REPO}/training/detectors/aser_detector.py'
     with open(det_path, 'w') as f:
         f.write(DETECTOR_CODE)
     print(f"  [OK] {det_path}")
 
-    print("\n[10/11] Registering RFMoEDetector in detectors/__init__.py ...")
+    print("\n[10/11] Registering ASERDetector in detectors/__init__.py ...")
     ip = f'{REPO}/training/detectors/__init__.py'
     with open(ip) as f:
         c = f.read()
-    if 'rfmoe_detector' not in c:
+    if 'aser_detector' not in c:
         with open(ip, 'w') as f:
-            f.write(c.rstrip() + '\nfrom .rfmoe_detector import RFMoEDetector\n')
+            f.write(c.rstrip() + '\nfrom .aser_detector import ASERDetector\n')
         print("  [OK] Registered")
     else:
         print("  [SKIP] Already registered")
 
 
 # ============================================================
-# 11. Write rfmoe.yaml
+# 11. Write aser.yaml
 # ============================================================
 def write_yaml():
-    print("\n[11/11] Writing rfmoe.yaml ...")
-    yaml_content = f"""model_name: rfmoe
+    print("\n[11/11] Writing aser.yaml ...")
+    yaml_content = f"""model_name: aser
 all_dataset: [FaceForensics++, Celeb-DF-v2, DF40]
 dataset_type: no_pair
 compression: c23
@@ -632,7 +632,7 @@ nEpochs: 10
 start_epoch: 0
 loss_func: cross_entropy
 load_balance_weight: 0.1
-log_dir: {OUTPUTS}/rf_moe
+log_dir: {OUTPUTS}/aser
 save_feat: true
 verbose: false
 metric_scoring: auc
@@ -660,7 +660,7 @@ with_mask: false
 mean: [0.485, 0.456, 0.406]
 std: [0.229, 0.224, 0.225]
 """
-    yaml_path = f'{REPO}/training/config/detector/rfmoe.yaml'
+    yaml_path = f'{REPO}/training/config/detector/aser.yaml'
     with open(yaml_path, 'w') as f:
         f.write(yaml_content)
     print(f"  [OK] {yaml_path}")
@@ -671,7 +671,7 @@ std: [0.229, 0.224, 0.225]
 # ============================================================
 if __name__ == '__main__':
     print("=" * 70)
-    print("RF-MoE Campus GPU Setup")
+    print("ASER Campus GPU Setup")
     print(f"  BASE:    {BASE}")
     print(f"  DATA:    {DATA}")
     print(f"  REPO:    {REPO}")

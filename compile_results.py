@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-compile_results.py — Load all RF-MoE evaluation results and print/save
+compile_results.py — Load all ASER evaluation results and print/save
 formatted comparison tables matching the DF40 paper (NeurIPS 2024).
 
 Saves tables as .txt and .csv to:
@@ -25,7 +25,7 @@ from typing import Dict, Optional, List
 # PATHS
 # ============================================================
 BASE       = '/path/to/aser'
-OUTPUTS    = f'{BASE}/outputs/rf_moe'
+OUTPUTS    = f'{BASE}/outputs/aser'
 TABLES_DIR = f'{BASE}/outputs/results_tables'
 
 # ============================================================
@@ -184,7 +184,7 @@ def scan_result_files(results_dir: str) -> Dict:
 # ============================================================
 # Table builders — return (lines_txt, rows_csv)
 # ============================================================
-def build_table3(rfmoe_results: Dict) -> tuple:
+def build_table3(aser_results: Dict) -> tuple:
     """Table 3: Cross-forgery, FF domain."""
     T3_COLS   = ['FSAll_ff', 'FRAll_ff', 'EFSAll_ff']
     T3_LABELS = ['FS (FF)', 'FR (FF)', 'EFS (FF)', 'Avg (FF)']
@@ -200,7 +200,7 @@ def build_table3(rfmoe_results: Dict) -> tuple:
     lines.append('TABLE 3 — Cross-Forgery Evaluation (Protocol-1)')
     lines.append('Same Data Domain (FF), Different Forgery Types')
     lines.append('Metric: AUC  |  [x.xxx] = within-forgery (same as paper gray cells)')
-    lines.append('Paper baselines: Xception, CLIP-large, RECCE, RFM  |  Ours: RF-MoE')
+    lines.append('Paper baselines: Xception, CLIP-large, RECCE, RFM  |  Ours: ASER')
     lines.append(f'Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}')
     lines.append('=' * W)
 
@@ -225,20 +225,20 @@ def build_table3(rfmoe_results: Dict) -> tuple:
             csv_rows.append([f'{train_type} (FF)', model] +
                             [f'{v:.3f}' if v else 'N/A' for v in row_vals + [row_avg]])
 
-        # RF-MoE row
+        # ASER row
         t_lower = train_type.lower()
-        res = rfmoe_results.get((3, t_lower), {})
+        res = aser_results.get((3, t_lower), {})
         if res:
             row_vals = [res.get(c) for c in T3_COLS]
             row_avg  = avg([v for v in row_vals if v])
             cells    = [fv(v, highlight=(c == diag_col)) for v, c in zip(row_vals, T3_COLS)]
             cells.append(fv(row_avg))
             marker = ' ** OURS **'
-            lines.append(f'{"" :<13}  {"RF-MoE (ours)":<16}  {"".join(cells)}{marker}')
-            csv_rows.append([f'{train_type} (FF)', 'RF-MoE (ours)'] +
+            lines.append(f'{"" :<13}  {"ASER (ours)":<16}  {"".join(cells)}{marker}')
+            csv_rows.append([f'{train_type} (FF)', 'ASER (ours)'] +
                             [f'{v:.3f}' if v else 'N/A' for v in row_vals + [row_avg]])
         else:
-            lines.append(f'{"" :<13}  {"RF-MoE (ours)":<16}  {"N/A — not evaluated yet":}')
+            lines.append(f'{"" :<13}  {"ASER (ours)":<16}  {"N/A — not evaluated yet":}')
 
     lines.append(SEP)
     lines.append('BI (FF)       SBI             ' +
@@ -250,7 +250,7 @@ def build_table3(rfmoe_results: Dict) -> tuple:
     return lines, csv_rows
 
 
-def build_table4(rfmoe_results: Dict) -> tuple:
+def build_table4(aser_results: Dict) -> tuple:
     """Table 4: Cross-domain, CDF."""
     T4_COLS   = ['FSAll_cdf', 'FRAll_cdf', 'EFSAll_cdf']
     T4_LABELS = ['FS (CDF)', 'FR (CDF)', 'EFS (CDF)', 'Avg (CDF)']
@@ -263,7 +263,7 @@ def build_table4(rfmoe_results: Dict) -> tuple:
     lines.append('TABLE 4 — Cross-Domain Evaluation (Protocol-2)')
     lines.append('Same Forgery Types, Different Data Domain (CDF)')
     lines.append('Metric: AUC  |  Training: FF domain  |  Testing: CDF domain')
-    lines.append('Paper baselines: Xception, CLIP-large, RECCE, RFM  |  Ours: RF-MoE')
+    lines.append('Paper baselines: Xception, CLIP-large, RECCE, RFM  |  Ours: ASER')
     lines.append(f'Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}')
     lines.append('=' * W)
 
@@ -287,16 +287,16 @@ def build_table4(rfmoe_results: Dict) -> tuple:
                             [f'{v:.3f}' if v else 'N/A' for v in row_vals + [row_avg]])
 
         t_lower = train_type.lower()
-        res = rfmoe_results.get((4, t_lower), {})
+        res = aser_results.get((4, t_lower), {})
         if res:
             row_vals = [res.get(c) for c in T4_COLS]
             row_avg  = avg([v for v in row_vals if v])
             cells    = [fv(v) for v in row_vals] + [fv(row_avg)]
-            lines.append(f'{"" :<13}  {"RF-MoE (ours)":<16}  {"".join(cells)} ** OURS **')
-            csv_rows.append([f'{train_type} (FF)', 'RF-MoE (ours)'] +
+            lines.append(f'{"" :<13}  {"ASER (ours)":<16}  {"".join(cells)} ** OURS **')
+            csv_rows.append([f'{train_type} (FF)', 'ASER (ours)'] +
                             [f'{v:.3f}' if v else 'N/A' for v in row_vals + [row_avg]])
         else:
-            lines.append(f'{"" :<13}  {"RF-MoE (ours)":<16}  N/A — not evaluated yet')
+            lines.append(f'{"" :<13}  {"ASER (ours)":<16}  N/A — not evaluated yet')
 
     lines.append(SEP)
     sbi = PAPER_T4['BI']['SBI']
@@ -308,7 +308,7 @@ def build_table4(rfmoe_results: Dict) -> tuple:
     return lines, csv_rows
 
 
-def build_table5(rfmoe_results: Dict) -> tuple:
+def build_table5(aser_results: Dict) -> tuple:
     """Table 5: Unknown domain (Protocol-3)."""
     W   = 120
     SEP = '-' * W
@@ -349,19 +349,19 @@ def build_table5(rfmoe_results: Dict) -> tuple:
                             [f'{row_avg:.3f}' if row_avg else 'N/A'])
 
         t_lower = train_type.lower()
-        res = rfmoe_results.get((5, t_lower), {})
+        res = aser_results.get((5, t_lower), {})
         if res:
             row_vals = [res.get(c) for c in T5_COLS]
             row_avg  = avg([v for v in row_vals if v])
             cells    = [fv(v) for v in row_vals] + [fv(row_avg)]
-            line     = f'{"" :<13}  {"RF-MoE (ours)":<16}  ' + \
+            line     = f'{"" :<13}  {"ASER (ours)":<16}  ' + \
                        ''.join(f'{c:>{col_w}}' for c in cells) + ' ** OURS **'
             lines.append(line)
-            csv_rows.append([f'{train_type} (FF)', 'RF-MoE (ours)'] +
+            csv_rows.append([f'{train_type} (FF)', 'ASER (ours)'] +
                             [f'{v:.3f}' if v else 'N/A' for v in row_vals] +
                             [f'{row_avg:.3f}' if row_avg else 'N/A'])
         else:
-            lines.append(f'{"" :<13}  {"RF-MoE (ours)":<16}  N/A — not evaluated yet')
+            lines.append(f'{"" :<13}  {"ASER (ours)":<16}  N/A — not evaluated yet')
 
     lines.append(SEP)
     sbi = PAPER_T5['BI']['SBI']
@@ -375,7 +375,7 @@ def build_table5(rfmoe_results: Dict) -> tuple:
     return lines, csv_rows
 
 
-def build_table6(rfmoe_results: Dict) -> tuple:
+def build_table6(aser_results: Dict) -> tuple:
     """Table 6: Joint training — cross-domain + unknown."""
     W   = 130
     SEP = '-' * W
@@ -410,19 +410,19 @@ def build_table6(rfmoe_results: Dict) -> tuple:
 
     lines.append(SEP)
 
-    res = rfmoe_results.get((6, 'joint'), {})
+    res = aser_results.get((6, 'joint'), {})
     if res:
         row_vals = [res.get(c) for c in T6_COLS]
         row_avg  = avg([v for v in row_vals if v])
         cells    = [fv(v) for v in row_vals] + [fv(row_avg)]
-        line     = f'{"RF-MoE (ours)":<16}  ' + \
+        line     = f'{"ASER (ours)":<16}  ' + \
                    ''.join(f'{c:>{col_w}}' for c in cells) + ' ** OURS **'
         lines.append(line)
-        csv_rows.append(['RF-MoE (ours)'] +
+        csv_rows.append(['ASER (ours)'] +
                         [f'{v:.3f}' if v else 'N/A' for v in row_vals] +
                         [f'{row_avg:.3f}' if row_avg else 'N/A'])
     else:
-        lines.append(f'{"RF-MoE (ours)":<16}  N/A — not evaluated yet')
+        lines.append(f'{"ASER (ours)":<16}  N/A — not evaluated yet')
 
     lines.append('=' * W)
 
@@ -432,7 +432,7 @@ def build_table6(rfmoe_results: Dict) -> tuple:
 # ============================================================
 # Save to disk
 # ============================================================
-def save_tables_to_disk(rfmoe_results: Dict, tables_to_show: List[int], save_dir: str):
+def save_tables_to_disk(aser_results: Dict, tables_to_show: List[int], save_dir: str):
     """Save formatted tables as .txt and .csv files."""
     os.makedirs(save_dir, exist_ok=True)
     timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
@@ -451,7 +451,7 @@ def save_tables_to_disk(rfmoe_results: Dict, tables_to_show: List[int], save_dir
         if tnum not in builders:
             continue
         fname_base, builder = builders[tnum]
-        lines, csv_rows = builder(rfmoe_results)
+        lines, csv_rows = builder(aser_results)
 
         # .txt
         txt_path = os.path.join(save_dir, f'{fname_base}_{timestamp}.txt')
@@ -494,7 +494,7 @@ def print_table(lines: list):
 # Main
 # ============================================================
 def parse_args():
-    p = argparse.ArgumentParser(description='Compile and save RF-MoE result tables')
+    p = argparse.ArgumentParser(description='Compile and save ASER result tables')
     p.add_argument('--results_dir', default=OUTPUTS,
                    help=f'Scan directory (default: {OUTPUTS})')
     p.add_argument('--save_dir', default=TABLES_DIR,
@@ -513,24 +513,24 @@ def main():
         tables = [int(x) for x in args.show]
 
     print('=' * 70)
-    print('RF-MoE Results Compiler')
+    print('ASER Results Compiler')
     print(f'  Scanning:  {args.results_dir}')
     print(f'  Saving to: {args.save_dir}')
     print('=' * 70)
 
     print('\nLoading result files:')
-    rfmoe_results = scan_result_files(args.results_dir)
+    aser_results = scan_result_files(args.results_dir)
 
     builders = {3: build_table3, 4: build_table4,
                 5: build_table5, 6: build_table6}
 
     for tnum in tables:
         if tnum in builders:
-            lines, _ = builders[tnum](rfmoe_results)
+            lines, _ = builders[tnum](aser_results)
             print_table(lines)
 
     # Always save
-    save_tables_to_disk(rfmoe_results, tables, args.save_dir)
+    save_tables_to_disk(aser_results, tables, args.save_dir)
 
 
 if __name__ == '__main__':

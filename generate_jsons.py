@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-generate_jsons.py  —  Generate nested-format training JSON files for RF-MoE.
+generate_jsons.py  —  Generate nested-format training JSON files for ASER.
 
 Run AFTER setup.py (needs symlinks and repo in place).
 Run BEFORE any training.  Safe to re-run (overwrites existing files).
@@ -262,7 +262,7 @@ def verify_paths(json_path, n=5):
 # ============================================================
 def main():
     print("=" * 70)
-    print("RF-MoE Training JSON Generator")
+    print("ASER Training JSON Generator")
     print(f"  TRAIN_DATA: {TRAIN_DATA}")
     print(f"  FF_REAL:    {FF_REAL}")
     print(f"  JSON_DIR:   {JSON_DIR}")
