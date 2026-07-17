@@ -416,7 +416,7 @@ def main():
 
     lines = []
     lines.append('ASER — Final Evaluation Results')
-    lines.append('Architecture: Model1 SL-CLIP-2bl-val-auc  |  CLIP-Large, blocks 22-23 unfrozen, Sobel+Laplacian spectral branch')
+    lines.append('Architecture: ASER  |  CLIP-Large, blocks 22-23 unfrozen, Sobel+Laplacian spectral branch')
     lines.append('Checkpoint selection: Best Val AUC on held-out 10% split')
     lines.append('')
 

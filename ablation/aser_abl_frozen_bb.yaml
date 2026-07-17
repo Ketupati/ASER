@@ -34,7 +34,6 @@ nEpochs: 20
 start_epoch: 0
 loss_func: cross_entropy
 load_balance_weight: 0.1
-backbone_lr: 0.00001   # unused for this ablation (backbone fully frozen)
 
 log_dir: /path/to/aser/outputs/aser_abl_frozen_bb_fs
 

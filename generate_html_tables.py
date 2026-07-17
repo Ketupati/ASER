@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-generate_html_tables.py — Generate HTML result tables for Model1 (SL-CLIP-2bl-val-auc).
+generate_html_tables.py — Generate HTML result tables for ASER.
 Reads from the same result JSONs as make_final_tables.py.
 Output: final_results_tables.html
 """
@@ -330,7 +330,7 @@ def main():
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Model1 SL-CLIP-2bl-val-auc — Results</title>
+<title>ASER — Results</title>
 <style>
   body {{ font-family: Arial, sans-serif; max-width: 1400px; margin: 40px auto; padding: 0 20px; background: #f9f9f9; color: #222; }}
   h1   {{ color: #1a1a2e; border-bottom: 3px solid #1a1a2e; padding-bottom: 8px; }}
@@ -352,7 +352,7 @@ def main():
 </style>
 </head>
 <body>
-<h1>Model 1: SL-CLIP-2bl-val-auc</h1>
+<h1>ASER — Results</h1>
 <div class="meta">
   <b>Architecture:</b> CLIP-Large (blocks 22–23 unfrozen) + Sobel/Laplacian spectral branch + Region-Aware MoE<br>
   <b>Checkpoint selection:</b> Best Val AUC on held-out 10% split<br>

@@ -141,8 +141,6 @@ Download the checkpoint for the desired mode and pass it to `run_evaluation.py` 
 ## Notes
 
 - `albumentations` must be **1.3.1** (newer versions break the DF40 training augmentation).
-- Checkpoints released under the project's earlier working name (RF-MoE) load unchanged:
-  the module structure is identical, so `load_state_dict` succeeds with an exact key match.
 
 ## Citation
 

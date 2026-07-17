@@ -55,7 +55,7 @@ from datetime import datetime
 BASE     = '/path/to/aser'
 DATA     = f'{BASE}/data'
 REPO     = f'{BASE}/DeepfakeBench_DF40'
-OUTPUTS  = f'{BASE}/outputs/rf_moe7'   # default; overridden per-mode in main()
+OUTPUTS  = f'{BASE}/outputs/aser'   # default; overridden per-mode in main()
 JSON_DIR = f'{DATA}/dataset_json'
 DETECTOR_YAML = os.path.join(REPO, 'training', 'config', 'detector', 'aser.yaml')
 
@@ -342,7 +342,7 @@ def main():
     # Use mode-specific outputs dir (e.g. outputs/aser_fr).
     # Falls back to outputs/aser for FS backward-compatibility
     # (FS training ran before mode-specific dirs were added).
-    mode_dir = f'{BASE}/outputs/rf_moe7_{args.trained_on}'
+    mode_dir = f'{BASE}/outputs/aser_{args.trained_on}'
     if os.path.isdir(mode_dir):
         OUTPUTS = mode_dir
 

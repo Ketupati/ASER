@@ -34,7 +34,6 @@ nEpochs: 20
 start_epoch: 0
 loss_func: cross_entropy
 load_balance_weight: 0.1
-backbone_lr: 0.00001
 
 log_dir: /path/to/aser/outputs/aser_abl_uniform_gate_fs
 

@@ -1,5 +1,5 @@
 """
-aser_ablation_detector.py  —  ASER Ablation Study (based on Model7)
+aser_ablation_detector.py  —  ASER Ablation Study
 
 Registers as "aser_ablation". Controls which component is ablated via
 the 'ablation_mode' key in yaml:
@@ -9,7 +9,7 @@ the 'ablation_mode' key in yaml:
   uniform_gate   : GatingNetwork replaced with fixed uniform weights [1/3, 1/3, 1/3]
   frozen_backbone: CLIP blocks 22-23 kept frozen (no backbone fine-tuning)
 
-Everything else is identical to Model7 (Dropout 0.5, blocks 22-23 unfrozen).
+Everything else is identical to the full ASER model (Dropout 0.5, blocks 22-23 unfrozen).
 
 Ablation A1 (no_spectral)   — quantifies SpectralBranch contribution
 Ablation A2 (no_region)     — quantifies RegionAttentionPool contribution
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class SpectralBranch(nn.Module):
-    """Fixed Sobel+Laplacian filter bank + learnable CNN (identical to Model7)."""
+    """Fixed Sobel+Laplacian filter bank + learnable CNN (identical to the full model)."""
 
     def __init__(self, embed_dim=256):
         super().__init__()
@@ -58,7 +58,7 @@ class SpectralBranch(nn.Module):
 
 
 class RegionAttentionPool(nn.Module):
-    """3 region views: boundary attn, interior attn, mean pool (identical to Model7)."""
+    """3 region views: boundary attn, interior attn, mean pool (identical to the full model)."""
 
     def __init__(self, d=1024):
         super().__init__()
@@ -75,7 +75,7 @@ class RegionAttentionPool(nn.Module):
 
 
 class Expert(nn.Module):
-    """Expert MLP: concat(region[1024], spectral[256]) → logits[2]. Dropout=0.5 (Model7)."""
+    """Expert MLP: concat(region[1024], spectral[256]) → logits[2]. Dropout=0.5."""
 
     def __init__(self, clip_dim=1024, spec_dim=256):
         super().__init__()
@@ -121,13 +121,9 @@ class ASERAblationDetector(AbstractDetector):
 
         # A4 frozen_backbone: keep ALL blocks frozen; else unfreeze last 2
         if self.ablation_mode != "frozen_backbone":
-            _adapter_lr  = config.get("optimizer", {}).get("adam", {}).get("lr", 3e-4)
-            _backbone_lr = config.get("backbone_lr", 1e-5)
-            _lr_scale    = _backbone_lr / _adapter_lr
             for layer in self.backbone.encoder.layers[-2:]:
                 for p in layer.parameters():
                     p.requires_grad = True
-                    p.register_hook(lambda g: g * _lr_scale)
 
         self.region_pool     = RegionAttentionPool(d=1024)
         self.spectral_branch = SpectralBranch(embed_dim=256)

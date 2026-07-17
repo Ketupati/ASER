@@ -5,7 +5,7 @@ find_best_epoch_ablation.py — Find best checkpoint per ablation run.
 Parses val_auc from training logs, prints top 5 per ablation.
 
 Usage (on server):
-  python3 /path/to/aser/model7_ablation/find_best_epoch_ablation.py
+  python3 /path/to/aser/ablation/find_best_epoch_ablation.py
 
   # Specific ablation:
   python3 find_best_epoch_ablation.py --ablation no_spectral
@@ -16,7 +16,7 @@ import re
 import argparse
 
 BASE     = '/path/to/aser'
-LOG_DIR  = f'{BASE}/model7_ablation/logs'
+LOG_DIR  = f'{BASE}/ablation/logs'
 CKPT_BASE = f'{BASE}/outputs'
 
 ABLATIONS = ['no_spectral', 'no_region', 'uniform_gate', 'frozen_bb']

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-setup.py  —  One-time setup for ASER on campus GPU
+setup.py  —  One-time setup for ASER
 Run once before training. Safe to re-run (idempotent).
 
 Steps:
@@ -671,7 +671,7 @@ std: [0.229, 0.224, 0.225]
 # ============================================================
 if __name__ == '__main__':
     print("=" * 70)
-    print("ASER Campus GPU Setup")
+    print("ASER Setup")
     print(f"  BASE:    {BASE}")
     print(f"  DATA:    {DATA}")
     print(f"  REPO:    {REPO}")

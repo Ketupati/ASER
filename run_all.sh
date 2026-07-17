@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_all.sh  —  Complete ASER pipeline for DF40 benchmark on campus GPU
+# run_all.sh  —  Complete ASER pipeline for DF40 benchmark
 #
 # USAGE:
 #   bash run_all.sh           # run full pipeline

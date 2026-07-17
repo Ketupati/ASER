@@ -1,18 +1,18 @@
 #!/bin/bash
 # run_ablations.sh — Run all 4 ASER ablations (FS protocol) on GPU server.
 #
-# Run this ON the server: bash /path/to/aser/model7_ablation/run_ablations.sh
+# Run this ON the server: bash /path/to/aser/ablation/run_ablations.sh
 #
 # Each ablation trains for 20 epochs on FSAll (FS forgery type).
 # Checkpoints saved to: /path/to/aser/outputs/aser_abl_{name}_fs/epoch_ckpts/
-# Logs saved to:        /path/to/aser/model7_ablation/logs/
+# Logs saved to:        /path/to/aser/ablation/logs/
 #
 # Estimated runtime: ~8–10 hrs per ablation on RTX 4080 Super (--no_test)
 # Total: ~32–40 hrs (run sequentially or screen each separately)
 
 BASE=/path/to/aser
 REPO=$BASE/DeepfakeBench_DF40
-ABLATION_DIR=$BASE/model7_ablation
+ABLATION_DIR=$BASE/ablation
 LOG_DIR=$ABLATION_DIR/logs
 PYTHON=$BASE/venv/bin/python3
 
@@ -40,8 +40,8 @@ else
 fi
 
 # ── Step 2: Verify val JSON exists for val_auc logging ─────────────────────
-# (train.py already has val_auc_patch_v3 from Model7 training;
-#  it uses the FS val JSON hardcoded in that patch)
+# (train.py already computes per-epoch validation AUC;
+#  it uses the FS val JSON configured during setup)
 
 if [ ! -f "$VAL_JSON" ]; then
     echo "  [WARN] Val JSON not found: $VAL_JSON"

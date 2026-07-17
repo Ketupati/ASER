@@ -3,19 +3,19 @@
 ## Overview
 
 **Date started:** 2026-05-27  
-**Base model:** Model7 (ASER Phase 2)  
+**Base model:** ASER (full model)  
 **Purpose:** Quantify contribution of each architectural component by removing it one at a time.  
 **Protocol:** FS training only (face-swapping), evaluated on Tables 3, 4, 5.  
-**Comparison baseline:** Model7 FS Epoch 8 (T3 avg=0.969, T4 avg=0.805, T5 avg=0.796)
+**Comparison baseline:** Full ASER model, FS, Epoch 8 (T3 avg=0.969, T4 avg=0.805, T5 avg=0.796)
 
 ---
 
-## Architecture Being Ablated (Model7)
+## Architecture Being Ablated
 
 ```
 Input (B, 3, 224, 224)
     ↓
-CLIP-Large ViT-L/14 backbone (303M, blocks 0-21 frozen, blocks 22-23 unfrozen at backbone_lr=1e-5)
+CLIP-Large ViT-L/14 backbone (303M, blocks 0-21 frozen, blocks 22-23 unfrozen)
     ├─→ cls_token  (B, 1024)  → GatingNetwork → gate_weights (B, 3)   [A3]
     └─→ patch_tokens (B, 256, 1024)
              ↓
@@ -40,16 +40,15 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 | Parameter | Value | Note |
 |-----------|-------|------|
 | Optimizer | Adam | |
-| lr (adapters) | 0.0003 | matches Model7 |
-| weight_decay | 0.0001 | matches Model7 |
-| backbone_lr | 0.00001 | matches Model7 (unused for A4) |
+| lr (adapters) | 0.0003 | matches the full model |
+| weight_decay | 0.0001 | matches the full model |
 | lr_scheduler | cosine | T_max=30, eta_min=1e-5 |
-| nEpochs | 20 | Model7 FS best was ep8; 20 is sufficient |
+| nEpochs | 20 | full-model FS best was ep8; 20 is sufficient |
 | train_batchSize | 32 | |
 | test_batchSize | 16 | |
 | Protocol | FS only | FSAll_ff_train90 (90% split) |
 | Val set | FSAll_ff_val10 | for checkpoint selection |
-| Checkpoint selection | best val_auc | same as Model7 |
+| Checkpoint selection | best val_auc | same as the full model |
 | Per-epoch testing | disabled (`--no_test`) | saves ~3 hrs per run |
 | GPU | RTX 4080 Super 16GB | |
 
@@ -81,7 +80,7 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 ### A4 — Frozen Backbone (`frozen_backbone`)
 **What changes:** CLIP blocks 22-23 are NOT unfrozen; all 303M CLIP params frozen  
 **What it tests:** How much does partial CLIP fine-tuning contribute?  
-**Hypothesis:** Significant drop across all tables. Unfreezing blocks 22-23 was the key change from Model1→Model4/7, and it improved cross-forgery generalization noticeably.  
+**Hypothesis:** Significant drop across all tables. Unfreezing blocks 22-23 improved cross-forgery generalization noticeably during development.  
 **Log:** `logs/train_abl_frozen_bb_fs.log`  
 **Checkpoints:** `outputs/aser_abl_frozen_bb_fs/epoch_ckpts/`
 
@@ -89,7 +88,7 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 
 ## File Locations
 
-### Mac (local)
+### Repository (this folder)
 ```
 /path/to/aser/ablation/
   aser_ablation_detector.py     — single detector for all 4 ablations (registered as aser_ablation)
@@ -98,15 +97,14 @@ Loss: cross_entropy + 0.1 × load_balance_loss
   aser_abl_uniform_gate.yaml    — A3 config
   aser_abl_frozen_bb.yaml       — A4 config
   run_ablations.sh               — server launch script
-  sync_ablation.sh               — Mac→server sync script
   find_best_epoch_ablation.py    — post-training: find best epoch per ablation
   ABLATION_LOG.md                — this file
   results/                       — evaluation results (to be filled in)
 ```
 
-### Server (`<user>@<your-server>`)
+### Training machine
 ```
-/path/to/aser/model7_ablation/
+/path/to/aser/ablation/
   [same files as above, synced]
   logs/
     ablations_master.log         — master log for the run_ablations.sh session
@@ -131,14 +129,14 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 
 1. **Find best epoch per ablation** (on server):
    ```bash
-   python3 /path/to/aser/model7_ablation/find_best_epoch_ablation.py
+   python3 /path/to/aser/ablation/find_best_epoch_ablation.py
    ```
 
 2. **Evaluate best checkpoint** for each ablation (Tables 3, 4, 5):
    ```bash
    # Example for A1:
    cd /path/to/aser/DeepfakeBench_DF40
-   /path/to/aser/venv/bin/python3 /path/to/aser/model7/run_evaluation.py \
+   /path/to/aser/venv/bin/python3 /path/to/aser/run_evaluation.py \
        --trained_on fs \
        --checkpoint /path/to/aser/outputs/aser_abl_no_spectral_fs/epoch_ckpts/ckpt_epoch_XX.pth \
        --tables 3 4 5
@@ -152,12 +150,12 @@ Loss: cross_entropy + 0.1 × load_balance_loss
 
 ## Result Table
 
-All metrics are AUC. Baseline = Model7 FS Epoch 8.  
+All metrics are AUC. Baseline = full ASER model (FS, Epoch 8).  
 Evaluated 2026-05-27. Best epoch selected by best val_auc on 10% holdout.
 
 | Model | T3 FS(FF) | T3 FR(FF) | T3 EFS(FF) | T3 Avg | T4 FS(CDF) | T4 FR(CDF) | T4 EFS(CDF) | T4 Avg | T5 Avg |
 |-------|-----------|-----------|------------|--------|------------|------------|-------------|--------|--------|
-| **Model7 (full)** | 0.995 | 0.952 | 0.960 | **0.969** | 0.920 | 0.687 | 0.807 | **0.805** | **0.796** |
+| **ASER (full)** | 0.995 | 0.952 | 0.960 | **0.969** | 0.920 | 0.687 | 0.807 | **0.805** | **0.796** |
 | A1: no_spectral   | 0.994 | 0.915 | 0.965 | 0.958 | 0.925 | 0.661 | 0.846 | 0.811 | 0.803 |
 | A2: no_region     | 0.994 | 0.916 | 0.946 | 0.952 | 0.912 | 0.639 | 0.817 | 0.789 | 0.748 |
 | A3: uniform_gate  | 0.994 | 0.915 | 0.958 | 0.956 | 0.932 | 0.689 | 0.831 | 0.817 | 0.788 |
@@ -173,7 +171,7 @@ Evaluated 2026-05-27. Best epoch selected by best val_auc on 10% holdout.
 
 | Model          | DFL   | HeyGen | MidJ  | WiR   | SG    | SG2   | SCLIP | e4e   | CDiff | Avg   |
 |----------------|-------|--------|-------|-------|-------|-------|-------|-------|-------|-------|
-| Model7 (full)  | 0.963 | 0.861  | 0.703 | 0.453 | 0.953 | 0.813 | 0.906 | 0.973 | 0.536 | 0.796 |
+| ASER (full)    | 0.963 | 0.861  | 0.703 | 0.453 | 0.953 | 0.813 | 0.906 | 0.973 | 0.536 | 0.796 |
 | A1 no_spectral | 0.977 | 0.851  | 0.750 | 0.484 | 0.875 | 0.969 | 0.844 | 0.963 | 0.515 | 0.803 |
 | A2 no_region   | 0.982 | 0.697  | 0.766 | 0.422 | 0.812 | 0.891 | 0.688 | 0.938 | 0.540 | 0.748 |
 | A3 uniform_gate| 0.970 | 0.734  | 0.781 | 0.516 | 0.797 | 0.969 | 0.781 | 0.952 | 0.595 | 0.788 |
@@ -193,7 +191,7 @@ From largest to smallest contribution to the full model's performance:
 
 2. **Unfrozen CLIP backbone (A4) — consistently important**
    - Consistent drops across T3 (−0.013), T4 (−0.011), T5 (−0.005) when frozen.
-   - Fine-tuning blocks 22–23 with backbone_lr=1e-5 allows the model to adapt CLIP's high-level features toward forgery-specific patterns.
+   - Fine-tuning blocks 22–23 allows the model to adapt CLIP's high-level features toward forgery-specific patterns.
 
 3. **Learned gating / GatingNetwork (A3) — modest, mixed**
    - Helps T3 and T5 slightly, but removing it actually improves T4 (+0.012).
@@ -210,7 +208,7 @@ From largest to smallest contribution to the full model's performance:
 
 The full model beats CLIP-large on T3 and T5 but not T4:
 
-| | Model7 | CLIP-large | Gap |
+| | ASER | CLIP-large | Gap |
 |---|---|---|---|
 | T3 Avg (FS) | 0.969 | 0.913 | +0.056 |
 | T4 Avg (FS) | 0.805 | 0.813 | −0.008 |
